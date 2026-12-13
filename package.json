@@ -5,6 +5,13 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev":"pnpm dev:api",
+    "dev:api":"pnpm --filter @terratio-challenge/api start:dev",
+    "build":"pnpm -r build",
+    "build:api":"pnpm --filter @terratio-challenge/api build",
+    "start:api":"pnpm --filter @terratio-challenge/api prod",
+    "lint":"pnpm -r lint",
+    "test":"pnpm -r test",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
