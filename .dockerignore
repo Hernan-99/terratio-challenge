@@ -3,6 +3,7 @@
 **/build
 **/coverage
 **/*.tsbuildinfo
+**/uploads
 
 .git
 .gitignore

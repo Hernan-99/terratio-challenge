@@ -17,6 +17,10 @@ coverage/
 .env.*
 !.env.example
 
+# local storage
+application/api/uploads/
+
+
 #logs
 *.log
 
