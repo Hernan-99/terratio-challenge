@@ -1,0 +1,18 @@
+import { Module } from '@nestjs/common';
+import type { ConfigType } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+import { databaseConfig } from '../config/database.config.js';
+import { createDatabaseOptions } from './databse.options.js';
+
+@Module({
+  imports: [
+    TypeOrmModule.forRootAsync({
+      inject: [databaseConfig.KEY],
+
+      useFactory: (config: ConfigType<typeof databaseConfig>) =>
+        createDatabaseOptions(config.url),
+    }),
+  ],
+})
+export class DatabaseModule {}
