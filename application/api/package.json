@@ -14,6 +14,7 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main.js",
+    "seed:fields": "node dist/database/seeds/fields.seed.js",
     "lint": "eslint src test --max-warnings=0",
     "lint:fix": "pnpm lint --fix",
     "typecheck": "tsc --noEmit",

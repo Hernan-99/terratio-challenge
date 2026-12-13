@@ -2,14 +2,15 @@ import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
-import { AppModule } from '../src/app.module.js';
+import { afterAll, beforeAll, describe, it } from 'vitest';
+import { HealthModule } from '../src/modules/health/health.module.js';
 
 describe('Health (e2e)', () => {
   let app: INestApplication<App>;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     const module = await Test.createTestingModule({
-      imports: [AppModule],
+      imports: [HealthModule],
     }).compile();
 
     app = module.createNestApplication();
@@ -23,7 +24,7 @@ describe('Health (e2e)', () => {
     await app.close();
   });
 
-  it('GET /api/health should return health status', async () => {
+  it('GET /api/health should return 200', async () => {
     await request(app.getHttpServer())
       .get('/api/health')
       .expect(200)

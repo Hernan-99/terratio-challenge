@@ -18,4 +18,4 @@ RUN mkdir -p uploads && chown -R node:node uploads
 
 USER node
 EXPOSE 3001
-CMD ["sh", "-c", "./node_modules/.bin/typeorm migration:run -d dist/database/data-source.js && exec node dist/main.js"]
+CMD ["sh", "-c", "./node_modules/.bin/typeorm migration:run -d dist/database/data-source.js && node dist/database/seeds/fields.seed.js && exec node dist/main.js"]

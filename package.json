@@ -13,6 +13,7 @@
     "lint": "pnpm -r lint",
     "lint:fix": "pnpm -r lint:fix",
     "typecheck": "pnpm -r typecheck",
+    "seed:fields": "pnpm build:api && pnpm --filter @terratio-challenge/api run seed:fields",
     "db:up": "docker compose up -d postgres",
     "db:stop": "docker compose stop postgres",
     "db:logs": "docker compose logs -f postgres",
