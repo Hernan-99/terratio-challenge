@@ -3,7 +3,7 @@ import type { ConfigType } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { databaseConfig } from '../config/database.config.js';
-import { createDatabaseOptions } from './databse.options.js';
+import { createDatabaseOptions } from './database.options.js';
 
 @Module({
   imports: [

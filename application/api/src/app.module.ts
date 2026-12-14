@@ -6,6 +6,7 @@ import { appConfig } from './config/app.config.js';
 import { databaseConfig } from './config/database.config.js';
 import { DatabaseModule } from './database/database.module.js';
 import { FieldsModule } from './modules/fields/fields.module.js';
+import { MonitoringRecordsModule } from './modules/monitoring-records/monitoring-records.module.js';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { FieldsModule } from './modules/fields/fields.module.js';
     HealthModule,
     DatabaseModule,
     FieldsModule,
+    MonitoringRecordsModule,
   ],
 })
 export class AppModule {}

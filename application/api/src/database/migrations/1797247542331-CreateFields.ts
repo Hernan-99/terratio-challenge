@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class CreateFields1797198152255 implements MigrationInterface {
-  name = 'CreateFields1797198152255';
+export class CreateFields1797247542331 implements MigrationInterface {
+  name = 'CreateFields1797247542331';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
