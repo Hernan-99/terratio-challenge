@@ -1,6 +1,6 @@
 import { Field } from '../entities/field.entity.js';
 
-export class FieldREsponseDto {
+export class FieldResponseDto {
   readonly id: number;
   readonly name: string;
   readonly crop: string;
