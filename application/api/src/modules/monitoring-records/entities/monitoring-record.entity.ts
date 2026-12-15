@@ -14,7 +14,7 @@ import { Field } from '../../fields/entities/field.entity.js';
 @Entity('monitoring_records')
 @Index(['fieldId', 'recordedAt'])
 @Check('"count" BETWEEN 0 AND 50')
-@Check(`"pest" IN (${PESTS.map((pest) => `'${pest}'`).join(', ')})`) 
+@Check(`"pest" IN (${PESTS.map((pest) => `'${pest}'`).join(', ')})`)
 export class MonitoringRecord {
   @PrimaryColumn({ type: 'uuid' })
   id!: string;
