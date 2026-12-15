@@ -1,0 +1,45 @@
+{
+  "name": "@terratio-challenge/pwa",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "pnpm lint --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNotests",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@serwist/next": "^9.6.0",
+    "@turf/turf": "^7.5.1",
+    "axios": "^1.22.0",
+    "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0",
+    "lucide-react": "^1.91.0",
+    "maplibre-gl": "^6.22.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "serwist": "^9.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "eslint-config-prettier": "^10.2.0",
+    "postcss": "^8.5.35",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^4.1.12"
+  },
+  "packageManager": "pnpm@11.19.0"
+}

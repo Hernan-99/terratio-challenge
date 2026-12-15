@@ -7,6 +7,7 @@ dist/
 build/
 out/
 *.tsbuildinfo
+.next/
 
 # testing
 coverage/
@@ -21,6 +22,12 @@ coverage/
 application/api/uploads/
 
 
+# PWA generated files
+app/pwa/public/sw.js
+app/pwa/public/sw.js.map
+app/pwa/public/swe-worker-*.js
+app/pwa/public/worker-*.js
+
 #logs
 *.log
 
@@ -32,3 +39,5 @@ Thumbs.db
 .idea
 .vscode/
 
+next-env.d.ts
+.vercel/

@@ -4,6 +4,12 @@ build/
 out/
 coverage/
 uploads/
+.next/
 
 pnpm-lock.yaml
 *.tsbuildinfo
+
+app/pwa/public/sw.js
+app/pwa/public/sw.js.map
+app/pwa/public/swe-worker-*.js
+app/pwa/public/worker-*.js

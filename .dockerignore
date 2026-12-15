@@ -11,3 +11,8 @@
 .idea
 
 **/*.log
+
+app/pwa/public/sw.js
+app/pwa/public/sw.js.map
+app/pwa/public/worker-*.js
+app/pwa/public/swe-worker-*.js

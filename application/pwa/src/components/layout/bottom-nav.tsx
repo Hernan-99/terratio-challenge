@@ -1,0 +1,62 @@
+'use client';
+
+import { ROUTES } from '@/config/routes';
+import { House, Map, ClipboardPlus, History } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import Link from 'next/link';
+
+const NAV_ITEMS = [
+  {
+    href: ROUTES.home,
+    label: 'Inicio',
+    icon: House,
+  },
+
+  {
+    href: ROUTES.map,
+    label: 'Mapa',
+    icon: Map,
+  },
+
+  {
+    href: ROUTES.monitoring,
+    label: 'Monitoreo',
+    icon: ClipboardPlus,
+  },
+
+  {
+    href: ROUTES.history,
+    label: 'Historial',
+    icon: History,
+  },
+] as const;
+
+export const BoottomNav = () => {
+  const pathname = usePathname();
+  return (
+    <nav>
+      <div>
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const active = pathname === item.href;
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              prefetch
+              aria-current={active ? 'page' : undefined}
+              className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 transition-colors 
+                ${active ? 'bg-primary/10 font-semibold text-primary' : 'text-muted hover:bg-primary/5'}
+                
+                `}
+            >
+              <Icon size={22} strokeWidth={active ? 2.4 : 1.8} />
+              <span className="text-xs">{item.label}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+};
