@@ -206,6 +206,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      terratio-challenge:
+        specifier: 'link:'
+        version: 'link:'
     devDependencies:
       prettier:
         specifier: ^3.10.2
@@ -7345,7 +7349,7 @@ snapshots:
       obug: 2.2.1
       std-env: 4.3.0
       tinyrainbow: 3.2.1
-      vitest: 4.1.12(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@20.19.43)(jiti@2.7.0))
+      vitest: 4.1.12(@types/node@24.19.5)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@24.19.5)(jiti@2.7.0))
 
   '@vitest/expect@4.1.12':
     dependencies:
