@@ -34,8 +34,14 @@ const NAV_ITEMS = [
 export const BoottomNav = () => {
   const pathname = usePathname();
   return (
-    <nav>
-      <div>
+    <nav
+      aria-label="Barra de navegacion"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]"
+    >
+      <div
+        className="mx-auto grid max-w-3xl grid-cols-4 gap-1 px-2 py-2
+      "
+      >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;

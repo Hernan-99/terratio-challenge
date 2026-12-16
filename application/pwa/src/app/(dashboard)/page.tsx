@@ -10,6 +10,7 @@ import { translateFields } from '@/features/fields/field-traslation';
 import { detectField } from '@/features/fields/field-detection';
 import { FieldStatus } from '@/features/fields/field-status';
 import { SimulationPanel } from '@/features/geolocation/simulation-panel';
+import { FieldsCarousel } from '@/features/fields/components/fields-carousel';
 
 const FieldMap = dynamic(
   () => import('@/features/fields/field-map').then((module) => module.FieldMap),
@@ -197,6 +198,10 @@ export default function HomePage() {
       />
 
       <FieldStatus detection={detection} />
+
+      <FieldsCarousel fields={fields} detectedFieldId={detectedFieldId} />
+
+      {/* Herramientas de prueba existentes */}
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Herramientas de prueba</h2>

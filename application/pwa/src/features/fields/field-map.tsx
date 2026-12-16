@@ -15,6 +15,13 @@ interface Props {
   detectedFieldId: number | null;
 }
 
+maplibregl.setWorkerUrl(
+  new URL(
+    'maplibre-gl/dist/maplibre-gl-worker.mjs',
+    import.meta.url,
+  ).toString(),
+);
+
 export function FieldMap({ fields, position, detectedFieldId }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -325,7 +332,7 @@ export function FieldMap({ fields, position, detectedFieldId }: Props) {
 
         <span className="flex items-center gap-1">
           <span className="size-3 rounded-full bg-blue-500" />
-          Ubicación GPS
+          Ubicacion GPS
         </span>
       </div>
     </section>
