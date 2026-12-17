@@ -1,38 +1,64 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type SubmitEvent } from 'react';
+import Image from 'next/image';
 
-import { Camera, Save } from 'lucide-react';
+import { syncMonitoringRecords } from './monitoring-sync';
+
+import { Camera, Save, Trash2 } from 'lucide-react';
 
 import { PESTS, type Pest } from '@/types/monitoring-record';
 
 import type { Field } from '@/types/field';
 
-import { saveMonitoringRecord } from './monitoring-storage';
 import {
-  ALLOWED_PHOTO_TYPES,
-  MAX_PHOTO_SIZE,
   monitoringSchema,
+  MAX_PHOTO_SIZE,
+  MAX_OBSERVATION_LENGTH,
+  ALLOWED_PHOTO_TYPES,
+  type MonitoringInput,
 } from './schemas/monitoring-schema';
+
+import { saveMonitoringRecord } from './monitoring-storage';
 
 interface MonitoringFormProps {
   fields: Field[];
   detectedFieldId: number | null;
 }
 
-const inputClass =
-  'mt-1 min-h-12 w-full rounded-lg border border-border bg-white px-3';
+type FieldErrors = Partial<Record<keyof MonitoringInput, string>>;
 
-export const MonitoringForm = ({
+function getInputClass(invalid: boolean) {
+  return `mt-1 min-h-12 w-full rounded-lg border bg-white px-3 outline-none transition-colors ${
+    invalid
+      ? 'border-red-500 focus:ring-2 focus:ring-red-200'
+      : 'border-border focus:border-primary focus:ring-2 focus:ring-primary/20'
+  }`;
+}
+
+export function MonitoringForm({
   fields,
   detectedFieldId,
-}: MonitoringFormProps) => {
+}: MonitoringFormProps) {
   const [manualFieldId, setManualFieldId] = useState<number | null>(null);
 
   const [pest, setPest] = useState<Pest>('Chinche');
   const [count, setCount] = useState('');
   const [observation, setObservation] = useState('');
   const [photo, setPhoto] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+
+  const [submitted, setSubmitted] = useState(false);
+
+  const [photoError, setPhotoError] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (photoPreview) {
+        URL.revokeObjectURL(photoPreview);
+      }
+    };
+  }, [photoPreview]);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,21 +73,52 @@ export const MonitoringForm = ({
     ? preferredFieldId
     : null;
 
-  function selectPhoto(file: File | null) {
-    setError(null);
-    setSuccess(null);
-    setPhoto(null);
+  const observationLength = observation.length;
 
+  const observationExceeded = observationLength > MAX_OBSERVATION_LENGTH;
+
+  const observationNearLimit =
+    observationLength >= MAX_OBSERVATION_LENGTH * 0.95;
+
+  const validation = monitoringSchema.safeParse({
+    fieldId,
+    pest,
+    count: count.trim() === '' ? NaN : Number(count),
+    observation,
+    photo,
+  });
+
+  const fieldErrors: FieldErrors = {};
+
+  if (submitted && !validation.success) {
+    for (const issue of validation.error.issues) {
+      const field = issue.path[0] as keyof MonitoringInput;
+
+      fieldErrors[field] ??= issue.message;
+    }
+  }
+
+  function selectPhoto(file: File | null) {
     if (!file) {
       return;
     }
 
-    if (
-      file.size === 0 ||
-      file.size > MAX_PHOTO_SIZE ||
-      !ALLOWED_PHOTO_TYPES.includes(file.type)
-    ) {
-      setError('Selecciona una imagen JPEG, PNG o WebP de hasta 5 MB');
+    setError(null);
+    setSuccess(null);
+    setPhotoError(null);
+
+    let validationError: string | null = null;
+
+    if (file.size === 0) {
+      validationError = 'La fotografía está vacía.';
+    } else if (file.size > MAX_PHOTO_SIZE) {
+      validationError = 'La fotografía no puede superar los 5 MB.';
+    } else if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {
+      validationError = 'Seleccioná una imagen JPEG, PNG o WebP.';
+    }
+
+    if (validationError) {
+      setPhotoError(validationError);
 
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
@@ -71,28 +128,32 @@ export const MonitoringForm = ({
     }
 
     setPhoto(file);
+    setPhotoPreview(URL.createObjectURL(file));
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function removePhoto() {
+    setPhoto(null);
+    setPhotoPreview(null);
+    setPhotoError(null);
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  }
+  async function handleSubmit(
+    event: SubmitEvent<HTMLFormElement>,
+  ): Promise<void> {
     event.preventDefault();
 
     if (savingRef.current) {
       return;
     }
 
+    setSubmitted(true);
     setError(null);
     setSuccess(null);
 
-    const result = monitoringSchema.safeParse({
-      fieldId,
-      pest,
-      count: count.trim() === '' ? NaN : Number(count),
-      observation,
-      photo,
-    });
-
-    if (!result.success) {
-      setError('Selecciona un lote y un conteo entero entre 0 y 50');
+    if (!validation.success || photoError) {
       return;
     }
 
@@ -100,19 +161,22 @@ export const MonitoringForm = ({
     setSaving(true);
 
     try {
-      await saveMonitoringRecord(result.data);
+      await saveMonitoringRecord(validation.data);
 
       setCount('');
       setObservation('');
-      setPhoto(null);
+      removePhoto();
+      setSubmitted(false);
 
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
+      setSuccess('Monitoreo guardado en el dispositivo.');
+
+      if (navigator.onLine) {
+        void syncMonitoringRecords().catch(() => {
+          // The record remains stored locally for a future retry.
+        });
       }
-
-      setSuccess('Monitoreo guardado en el dispositivo');
     } catch {
-      setError('No se pudo guardar el monitoreo, volve a intentarlo');
+      setError('No se pudo guardar el monitoreo. Intentá nuevamente.');
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -124,22 +188,33 @@ export const MonitoringForm = ({
       <h2 className="text-lg font-semibold">Nuevo monitoreo</h2>
 
       <p className="mt-1 text-sm text-muted">
-        Podes registrar un monitoreo sin conexion
+        Podés registrar un monitoreo sin conexión.
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-        <label className="block text-sm font-medium">
-          Lote
+      <form noValidate onSubmit={handleSubmit} className="mt-4 space-y-4">
+        <div>
+          <label
+            htmlFor="monitoring-field"
+            className="block text-sm font-medium"
+          >
+            Lote <span className="text-red-600">*</span>
+          </label>
+
           <select
+            id="monitoring-field"
             required
             value={fieldId ?? ''}
             disabled={saving}
+            aria-invalid={!!fieldErrors.fieldId}
+            aria-describedby={
+              fieldErrors.fieldId ? 'monitoring-field-error' : undefined
+            }
             onChange={(event) =>
               setManualFieldId(
                 event.target.value ? Number(event.target.value) : null,
               )
             }
-            className={inputClass}
+            className={getInputClass(!!fieldErrors.fieldId)}
           >
             <option value="">Seleccionar lote</option>
 
@@ -149,7 +224,17 @@ export const MonitoringForm = ({
               </option>
             ))}
           </select>
-        </label>
+
+          {fieldErrors.fieldId && (
+            <p
+              id="monitoring-field-error"
+              role="alert"
+              className="mt-1 text-xs text-red-600"
+            >
+              {fieldErrors.fieldId}
+            </p>
+          )}
+        </div>
 
         {detectedFieldId !== null && (
           <button
@@ -162,13 +247,25 @@ export const MonitoringForm = ({
           </button>
         )}
 
-        <label className="block text-sm font-medium">
-          Plaga
+        <div>
+          <label
+            htmlFor="monitoring-pest"
+            className="block text-sm font-medium"
+          >
+            Plaga <span className="text-red-600">*</span>
+          </label>
+
           <select
+            id="monitoring-pest"
+            required
             value={pest}
             disabled={saving}
+            aria-invalid={!!fieldErrors.pest}
+            aria-describedby={
+              fieldErrors.pest ? 'monitoring-pest-error' : undefined
+            }
             onChange={(event) => setPest(event.target.value as Pest)}
-            className={inputClass}
+            className={getInputClass(!!fieldErrors.pest)}
           >
             {PESTS.map((item) => (
               <option key={item} value={item}>
@@ -176,11 +273,28 @@ export const MonitoringForm = ({
               </option>
             ))}
           </select>
-        </label>
 
-        <label className="block text-sm font-medium">
-          Conteo (0 a 50)
+          {fieldErrors.pest && (
+            <p
+              id="monitoring-pest-error"
+              role="alert"
+              className="mt-1 text-xs text-red-600"
+            >
+              {fieldErrors.pest}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="monitoring-count"
+            className="block text-sm font-medium"
+          >
+            Conteo (0 a 50) <span className="text-red-600">*</span>
+          </label>
+
           <input
+            id="monitoring-count"
             type="number"
             inputMode="numeric"
             min="0"
@@ -189,33 +303,107 @@ export const MonitoringForm = ({
             required
             disabled={saving}
             value={count}
+            aria-invalid={!!fieldErrors.count}
+            aria-describedby={
+              fieldErrors.count ? 'monitoring-count-error' : undefined
+            }
             onChange={(event) => setCount(event.target.value)}
             placeholder="Ej. 12"
-            className={inputClass}
+            className={getInputClass(!!fieldErrors.count)}
           />
-        </label>
 
-        <label className="block text-sm font-medium">
-          Observación (opcional)
-          <textarea
-            rows={3}
-            maxLength={2000}
-            disabled={saving}
-            value={observation}
-            onChange={(event) => setObservation(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-border p-3"
-          />
-        </label>
+          {fieldErrors.count && (
+            <p
+              id="monitoring-count-error"
+              role="alert"
+              className="mt-1 text-xs text-red-600"
+            >
+              {fieldErrors.count}
+            </p>
+          )}
+        </div>
 
         <div>
           <label
-            htmlFor="monitoring-photo"
-            className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border px-3"
+            htmlFor="monitoring-observation"
+            className="block text-sm font-medium"
           >
-            <Camera size={20} />
-
-            {photo ? 'Cambiar foto' : 'Tomar foto'}
+            Observación (opcional)
           </label>
+
+          <textarea
+            id="monitoring-observation"
+            rows={4}
+            disabled={saving}
+            value={observation}
+            placeholder="Escribí una observación sobre el monitoreo..."
+            aria-invalid={observationExceeded}
+            aria-describedby={
+              observationExceeded
+                ? 'monitoring-observation-counter monitoring-observation-error'
+                : 'monitoring-observation-counter'
+            }
+            onChange={(event) => setObservation(event.target.value)}
+            className={`mt-1 w-full resize-y rounded-lg border bg-white p-3 outline-none transition-colors ${
+              observationExceeded
+                ? 'border-red-500 focus:ring-2 focus:ring-red-200'
+                : 'border-border focus:border-primary focus:ring-2 focus:ring-primary/20'
+            }`}
+          />
+
+          <div className="mt-1 flex items-start justify-between gap-3">
+            <div className="flex-1">
+              {observationExceeded && (
+                <p
+                  id="monitoring-observation-error"
+                  role="alert"
+                  className="text-xs text-red-600"
+                >
+                  La observación no puede superar los {MAX_OBSERVATION_LENGTH}{' '}
+                  caracteres.
+                </p>
+              )}
+            </div>
+
+            <p
+              id="monitoring-observation-counter"
+              className={`shrink-0 text-xs font-medium tabular-nums ${
+                observationExceeded
+                  ? 'text-red-600'
+                  : observationNearLimit
+                    ? 'text-amber-600'
+                    : 'text-muted'
+              }`}
+            >
+              {observationLength}/{MAX_OBSERVATION_LENGTH}
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          <p className="text-sm font-medium">Fotografía (opcional)</p>
+
+          {photo && photoPreview && (
+            <div className="overflow-hidden rounded-xl border border-border bg-background">
+              <div className="relative aspect-video w-full">
+                <Image
+                  src={photoPreview}
+                  alt="Vista previa de la fotografía del monitoreo"
+                  fill
+                  unoptimized
+                  className="object-contain"
+                />
+              </div>
+
+              <div className="border-t border-border p-3">
+                <p className="truncate text-sm font-medium">{photo.name}</p>
+
+                <p className="mt-1 text-xs text-muted">
+                  {(photo.size / (1024 * 1024)).toFixed(2)} MB
+                </p>
+              </div>
+            </div>
+          )}
 
           <input
             ref={fileInputRef}
@@ -225,28 +413,59 @@ export const MonitoringForm = ({
             capture="environment"
             disabled={saving}
             onChange={(event) => selectPhoto(event.target.files?.[0] ?? null)}
-            className="sr-only"
+            className="hidden"
           />
 
-          {photo && (
-            <div className="mt-2 flex items-center justify-between gap-2">
-              <p className="truncate text-xs text-muted">{photo.name}</p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => fileInputRef.current?.click()}
+              className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg border border-border px-3 text-sm font-medium transition-colors hover:bg-primary/5 disabled:opacity-50"
+            >
+              <Camera size={20} />
 
+              {photo ? 'Cambiar fotografía' : 'Adjuntar fotografía'}
+            </button>
+
+            {photo && (
               <button
                 type="button"
                 disabled={saving}
-                onClick={() => {
-                  setPhoto(null);
-
-                  if (fileInputRef.current) {
-                    fileInputRef.current.value = '';
-                  }
-                }}
-                className="text-sm text-red-700"
+                onClick={removePhoto}
+                aria-label="Eliminar fotografía"
+                title="Eliminar fotografía"
+                className="flex min-h-12 items-center justify-center gap-2 rounded-lg border border-red-200 px-4 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 disabled:opacity-50"
               >
-                Eliminar
+                <Trash2 size={18} />
+                Quitar
               </button>
+            )}
+          </div>
+
+          {(photoError || fieldErrors.photo) && (
+            <div className="space-y-2">
+              <p role="alert" className="text-xs text-red-600">
+                {photoError || fieldErrors.photo}
+              </p>
+
+              {photoError && (
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => setPhotoError(null)}
+                  className="text-xs font-medium text-primary underline"
+                >
+                  Descartar selección inválida
+                </button>
+              )}
             </div>
+          )}
+
+          {!photo && (
+            <p className="text-xs text-muted">
+              JPEG, PNG o WebP. Tamaño máximo: 5 MB.
+            </p>
           )}
         </div>
 
@@ -270,8 +489,10 @@ export const MonitoringForm = ({
 
         <button
           type="submit"
-          disabled={saving || fields.length === 0}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 font-medium text-white disabled:opacity-50"
+          disabled={
+            saving || fields.length === 0 || observationExceeded || !!photoError
+          }
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 font-medium text-white transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Save size={20} />
 
@@ -280,4 +501,4 @@ export const MonitoringForm = ({
       </form>
     </section>
   );
-};
+}
