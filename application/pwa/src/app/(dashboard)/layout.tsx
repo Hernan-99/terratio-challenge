@@ -1,4 +1,5 @@
 import { AppShell } from '@/components/layout/app-shell';
+import { FieldProvider } from '@/providers/field-provider';
 import { ReactNode } from 'react';
 
 interface Props {
@@ -6,8 +7,8 @@ interface Props {
 }
 export default function DashboardLayout({ children }: Props) {
   return (
-    <div>
+    <FieldProvider>
       <AppShell>{children}</AppShell>
-    </div>
+    </FieldProvider>
   );
 }
