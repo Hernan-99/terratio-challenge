@@ -8,6 +8,8 @@ export const PESTS = [
 
 export type Pest = (typeof PESTS)[number];
 
+export type SyncStatus = 'pending' | 'synced' | 'error';
+
 export interface MonitoringRecord {
   id: string;
   fieldId: number;
@@ -17,4 +19,19 @@ export interface MonitoringRecord {
   photoUrl: string;
   recordedAt: string;
   createdAt: string;
+}
+
+export interface LocalMonitoringRecord {
+  id: string;
+  fieldId: number;
+  fieldName: string;
+  pest: Pest;
+  count: number;
+  observation: string | null;
+  photo: Blob | null;
+  photoUrl: string | null;
+  recordedAt: string;
+  status: SyncStatus;
+  syncedAt: string | null;
+  syncError: string | null;
 }

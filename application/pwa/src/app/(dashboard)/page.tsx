@@ -1,9 +1,14 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
-import { LocateFixed, MapPin, RefreshCw, Sprout } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
-import { Field } from '@/types/field';
 import dynamic from 'next/dynamic';
+import { useMemo, useState } from 'react';
+import {
+  LocateFixed,
+  MapPin,
+  RefreshCw,
+  Sprout,
+  Wifi,
+  WifiOff,
+} from 'lucide-react';
 import { GpsPosition } from '@/types/geolocation';
 import { useGeolocation } from '@/features/geolocation/hooks/use-geolocation';
 import { translateFields } from '@/features/fields/field-traslation';
@@ -11,6 +16,11 @@ import { detectField } from '@/features/fields/field-detection';
 import { FieldStatus } from '@/features/fields/field-status';
 import { SimulationPanel } from '@/features/geolocation/simulation-panel';
 import { FieldsCarousel } from '@/features/fields/components/fields-carousel';
+
+import { useFields } from '@/features/fields/hooks/use-fields';
+
+import { MonitoringForm } from '@/features/monitoring/monitoring-form';
+import { MonitoringList } from '@/features/monitoring/monitoring-list';
 
 const FieldMap = dynamic(
   () => import('@/features/fields/field-map').then((module) => module.FieldMap),
@@ -26,10 +36,8 @@ const FieldMap = dynamic(
 );
 
 export default function HomePage() {
-  const [fields, setFields] = useState<Field[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const { fields, loading, refreshing, error, online, lastUpdatedAt, refresh } =
+    useFields();
 
   const [simulatedPosition, setSimulatedPosition] =
     useState<GpsPosition | null>(null);
@@ -38,34 +46,6 @@ export default function HomePage() {
     useState<GpsPosition | null>(null);
 
   const gps = useGeolocation();
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadFields() {
-      try {
-        const data = await apiFetch<Field[]>('/fields', {
-          signal: controller.signal,
-        });
-
-        if (!controller.signal.aborted) {
-          setFields(data);
-        }
-      } catch {
-        if (!controller.signal.aborted) {
-          setError('No se pudo obtener los lotes.');
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    void loadFields();
-
-    return () => controller.abort();
-  }, [attempt]);
 
   const position = simulatedPosition ?? gps.position;
 
@@ -82,12 +62,6 @@ export default function HomePage() {
 
   const detectedFieldId =
     detection.status === 'detected' ? detection.field.id : null;
-
-  function retry() {
-    setLoading(true);
-    setError(null);
-    setAttempt((value) => value + 1);
-  }
 
   function applySimulation(position: GpsPosition) {
     setTranslationAnchor(null);
@@ -121,6 +95,38 @@ export default function HomePage() {
           <p className="text-sm text-muted">Monitoreo de lotes</p>
         </div>
       </header>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface p-3">
+        <div className="flex items-center gap-2">
+          {online ? (
+            <Wifi size={18} className="text-green-700" />
+          ) : (
+            <WifiOff size={18} className="text-amber-700" />
+          )}
+
+          <span className="text-sm font-medium">
+            {online ? 'Con conexión' : 'Sin conexión'}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          disabled={!online || refreshing}
+          onClick={() => void refresh()}
+          className="flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm disabled:opacity-50"
+        >
+          <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
+
+          {refreshing ? 'Actualizando...' : 'Actualizar lotes'}
+        </button>
+
+        {lastUpdatedAt && (
+          <p className="w-full text-xs text-muted">
+            Última actualización:{' '}
+            {new Date(lastUpdatedAt).toLocaleString('es-AR')}
+          </p>
+        )}
+      </div>
 
       <section className="rounded-xl border border-border bg-surface p-4">
         <div className="flex items-center justify-between gap-3">
@@ -177,17 +183,23 @@ export default function HomePage() {
       {loading && <p className="text-sm text-muted">Cargando lotes...</p>}
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4">
-          <p className="text-sm text-red-800">{error}</p>
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
+          <p className="text-sm text-amber-800">{error}</p>
 
-          <button
-            type="button"
-            onClick={retry}
-            className="mt-3 flex min-h-12 items-center gap-2 rounded-lg bg-primary px-4 text-white"
-          >
-            <RefreshCw size={18} />
-            Reintentar
-          </button>
+          {fields.length > 0 && (
+            <p className="mt-1 text-sm text-amber-800">
+              Se están utilizando los lotes guardados en el dispositivo.
+            </p>
+          )}
+        </div>
+      )}
+
+      {!loading && fields.length === 0 && !refreshing && (
+        <div className="rounded-lg border border-border bg-surface p-4">
+          <p className="text-sm text-muted">
+            No hay lotes almacenados. Conectate al servidor para descargar los
+            lotes disponibles.
+          </p>
         </div>
       )}
 
@@ -198,6 +210,10 @@ export default function HomePage() {
       />
 
       <FieldStatus detection={detection} />
+
+      <MonitoringForm fields={fields} detectedFieldId={detectedFieldId} />
+
+      <MonitoringList />
 
       <FieldsCarousel fields={fields} detectedFieldId={detectedFieldId} />
 

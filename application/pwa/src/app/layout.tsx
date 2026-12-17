@@ -9,6 +9,19 @@ export const metadata: Metadata = {
     template: '%s | Terratio',
   },
   description: 'App para monitoreadores offline',
+
+  manifest: '/manifest.webmanifest',
+
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Terratio',
+  },
+
+  icons: {
+    icon: '/icons/icon-192.png',
+    apple: '/icons/icon-192.png',
+  },
 };
 
 interface Props {

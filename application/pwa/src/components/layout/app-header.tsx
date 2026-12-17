@@ -20,7 +20,8 @@ export const AppHeader = () => {
 
           <div>
             <p className="text-xl font-bold">Terratio</p>
-            <p className="text-xs font-muted">Monitoreo offline</p>
+
+            <p className="text-xs text-muted">Monitoreo agricola</p>
           </div>
         </Link>
 
@@ -34,12 +35,14 @@ export const AppHeader = () => {
             }`}
           >
             {online ? <Wifi size={16} /> : <WifiOff size={16} />}
+
             {online ? 'Online' : 'Offline'}
           </span>
+
           <Link
             href={ROUTES.settings}
             prefetch
-            aria-label="Configuracion"
+            aria-label="Configuración"
             aria-current={settingsActive ? 'page' : undefined}
             className={`flex size-11 items-center justify-center rounded-lg ${
               settingsActive
