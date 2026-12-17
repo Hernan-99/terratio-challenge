@@ -13,7 +13,7 @@ export type SyncStatus = 'pending' | 'synced' | 'error';
 export interface MonitoringRecord {
   id: string;
   fieldId: number;
-  pests: Pest;
+  pest: Pest;
   count: number;
   observation: string;
   photoUrl: string;
