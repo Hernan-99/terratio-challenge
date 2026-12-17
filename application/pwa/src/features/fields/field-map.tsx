@@ -6,6 +6,11 @@ import { bbox, circle, featureCollection, point, polygon } from '@turf/turf';
 import type { Field } from '@/types/field';
 import type { GpsPosition } from '@/types/geolocation';
 
+const MAPTILER_KEY = process.env.NEXT_PUBLIC_MAPTILER_KEY;
+
+const BASEMAP_SOURCE_ID = 'maptiler-basemap';
+const BASEMAP_LAYER_ID = 'basemap-layer';
+
 maplibregl.setWorkerUrl(
   new URL(
     'maplibre-gl/dist/maplibre-gl-worker.mjs',
@@ -17,9 +22,15 @@ interface FieldMapProps {
   fields: Field[];
   position: GpsPosition | null;
   detectedFieldId: number | null;
+  online: boolean;
 }
 
-export function FieldMap({ fields, position, detectedFieldId }: FieldMapProps) {
+export function FieldMap({
+  fields,
+  position,
+  detectedFieldId,
+  online,
+}: FieldMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
 
@@ -174,6 +185,46 @@ export function FieldMap({ fields, position, detectedFieldId }: FieldMapProps) {
       mapRef.current = null;
     };
   }, []);
+
+  // Habilita imagenes satelitales cuando hay conexion a internet disponible
+  useEffect(() => {
+    const map = mapRef.current;
+
+    if (!map || !ready || !MAPTILER_KEY) {
+      return;
+    }
+
+    if (!online) {
+      if (map.getLayer(BASEMAP_LAYER_ID)) {
+        map.removeLayer(BASEMAP_LAYER_ID);
+      }
+
+      if (map.getSource(BASEMAP_SOURCE_ID)) {
+        map.removeSource(BASEMAP_SOURCE_ID);
+      }
+
+      return;
+    }
+
+    if (!map.getSource(BASEMAP_SOURCE_ID)) {
+      map.addSource(BASEMAP_SOURCE_ID, {
+        type: 'raster',
+        url: `https://api.maptiler.com/maps/hybrid-v4/256/tiles.json?key=${MAPTILER_KEY}`,
+        tileSize: 256,
+      });
+    }
+
+    if (!map.getLayer(BASEMAP_LAYER_ID)) {
+      map.addLayer(
+        {
+          id: BASEMAP_LAYER_ID,
+          type: 'raster',
+          source: BASEMAP_SOURCE_ID,
+        },
+        'fields-fill',
+      );
+    }
+  }, [ready, online]);
 
   // actualiza la posicion del gps y exactitud
   useEffect(() => {
