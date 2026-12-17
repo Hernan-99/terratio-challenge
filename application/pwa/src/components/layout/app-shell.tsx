@@ -2,9 +2,9 @@
 
 import type { ReactNode } from 'react';
 import { AppHeader } from './app-header';
-import { BottomNav } from './bottom-nav';
 import { usePersistentStorage } from '@/hooks/use-persistent-storage';
 import { useMonitoringSync } from '@/features/monitoring/hooks/use-monitoring-sync';
+import { BottomNavigation } from './bottom-nav';
 
 interface Props {
   children: ReactNode;
@@ -19,7 +19,7 @@ export const AppShell = ({ children }: Props) => {
       <main className="mx-auto min-w-0 max-w-3xl space-y-5 px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))]">
         {children}
       </main>
-      <BottomNav />
+      <BottomNavigation />
     </div>
   );
 };
