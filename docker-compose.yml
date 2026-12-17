@@ -42,5 +42,21 @@ services:
       postgres:
         condition: service_healthy
 
+  pwa:
+    build:
+      context: .
+      dockerfile: application/pwa/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001/api/v1}
+        NEXT_PUBLIC_MAPTILER_KEY: ${NEXT_PUBLIC_MAPTILER_KEY:-}
+
+    ports:
+      - '3000:3000'
+
+    depends_on:
+      - api
+
+    restart: unless-stopped
+
 volumes:
   postgres_data:
