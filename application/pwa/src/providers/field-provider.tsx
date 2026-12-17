@@ -20,8 +20,10 @@ function useFieldState() {
   const fieldState = useFields();
   const { fields } = fieldState;
   const gps = useGeolocation();
+
   const [simulatedPosition, setSimulatedPosition] =
     useState<GpsPosition | null>(null);
+
   const [translationAnchor, setTranslationAnchor] =
     useState<GpsPosition | null>(null);
 
