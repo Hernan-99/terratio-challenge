@@ -1,19 +1,10 @@
 'use client';
-
 import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import type { GeoJSONSource } from 'maplibre-gl';
-
 import { bbox, circle, featureCollection, point, polygon } from '@turf/turf';
-
 import type { Field } from '@/types/field';
 import type { GpsPosition } from '@/types/geolocation';
-
-interface Props {
-  fields: Field[];
-  position: GpsPosition | null;
-  detectedFieldId: number | null;
-}
 
 maplibregl.setWorkerUrl(
   new URL(
@@ -22,18 +13,23 @@ maplibregl.setWorkerUrl(
   ).toString(),
 );
 
-export function FieldMap({ fields, position, detectedFieldId }: Props) {
+interface FieldMapProps {
+  fields: Field[];
+  position: GpsPosition | null;
+  detectedFieldId: number | null;
+}
+
+export function FieldMap({ fields, position, detectedFieldId }: FieldMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
 
   const [ready, setReady] = useState(false);
 
-  // Se crea el mapa una sola vez
+  // se crea el mapa una sola vez
   useEffect(() => {
     if (!containerRef.current) {
       return;
     }
-
     const map = new maplibregl.Map({
       container: containerRef.current,
 
@@ -179,7 +175,7 @@ export function FieldMap({ fields, position, detectedFieldId }: Props) {
     };
   }, []);
 
-  // Actualiza la geometria de los campos.
+  // actualiza la posicion del gps y exactitud
   useEffect(() => {
     const map = mapRef.current;
 
@@ -216,7 +212,6 @@ export function FieldMap({ fields, position, detectedFieldId }: Props) {
     }
   }, [fields, ready]);
 
-  // Actualiza la posicion y exactitud.
   useEffect(() => {
     const map = mapRef.current;
 
@@ -225,9 +220,7 @@ export function FieldMap({ fields, position, detectedFieldId }: Props) {
     }
 
     const location = position ? point([position.long, position.lat]) : null;
-
     const positions = featureCollection(location ? [location] : []);
-
     const accuracy = featureCollection(
       location && position
         ? [
@@ -244,7 +237,7 @@ export function FieldMap({ fields, position, detectedFieldId }: Props) {
     map.getSource<GeoJSONSource>('accuracy')?.setData(accuracy);
   }, [position, ready]);
 
-  // Resalta campo detectado
+  // resalta el campo detectado
   useEffect(() => {
     if (!ready || !mapRef.current) {
       return;

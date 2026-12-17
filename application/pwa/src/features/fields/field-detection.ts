@@ -1,5 +1,3 @@
-import { Field } from '@/types/field';
-import { GpsPosition } from '@/types/geolocation';
 import {
   booleanPointInPolygon,
   lineString,
@@ -7,6 +5,8 @@ import {
   pointToLineDistance,
   polygon,
 } from '@turf/turf';
+import type { Field } from '@/types/field';
+import type { GpsPosition } from '@/types/geolocation';
 
 export type FieldDetection =
   | { status: 'unavailable' }
@@ -56,7 +56,7 @@ export function detectField(
   if (
     candidates.length === 1 &&
     candidate.inside &&
-    candidate.distanceToBoundary
+    candidate.distanceToBoundary > position.accuracy
   ) {
     return {
       status: 'detected',

@@ -4,7 +4,7 @@ interface FieldStatusProps {
   detection: FieldDetection;
 }
 
-export function FieldStatus({ detection }: FieldStatusProps) {
+export const FieldStatus = ({ detection }: FieldStatusProps) => {
   switch (detection.status) {
     case 'unavailable':
       return (
@@ -62,4 +62,4 @@ export function FieldStatus({ detection }: FieldStatusProps) {
         </div>
       );
   }
-}
+};

@@ -1,18 +1,12 @@
 'use client';
-
 import { useCallback, useEffect, useState } from 'react';
-
 import { useLiveQuery } from 'dexie-react-hooks';
-
 import { apiFetch } from '@/lib/api';
 import { db } from '@/lib/db';
-
 import { useOnlineStatus } from '@/hooks/use-online-status';
-
 import type { Field } from '@/types/field';
 
 const EMPTY_FIELDS: Field[] = [];
-
 let latestRequest = 0;
 
 async function fetchAndStoreFields(signal?: AbortSignal): Promise<void> {
@@ -65,7 +59,7 @@ export function useFields() {
     try {
       await fetchAndStoreFields();
     } catch {
-      setError('No se pudieron actualizar los lotes');
+      setError('No se pudieron actualizar los lotes.');
     } finally {
       setRefreshing(false);
     }
@@ -86,7 +80,7 @@ export function useFields() {
       })
       .catch(() => {
         if (!controller.signal.aborted) {
-          setError('No se pudieron actualizar los lotes');
+          setError('No se pudieron actualizar los lotes.');
         }
       })
       .finally(() => {
