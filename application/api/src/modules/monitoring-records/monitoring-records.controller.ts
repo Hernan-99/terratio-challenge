@@ -21,7 +21,7 @@ import { createMonitoringRecordSchema } from './dto/create-monitoring-record.dto
 export class MonitoringRecordsController {
   constructor(private readonly monitoringRecordsSv: MonitoringRecordsService) {}
 
-  @Post('monitoring')
+  @Post('monitoring-records')
   @UseInterceptors(
     FileInterceptor('photo', {
       limits: {
