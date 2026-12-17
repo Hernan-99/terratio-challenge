@@ -1,12 +1,12 @@
 'use client';
-
-import { ROUTES } from '@/config/routes';
-import { Settings, Sprout, Wifi, WifiOff } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Sprout, Settings, Wifi, WifiOff } from 'lucide-react';
+import { ROUTES } from '@/config/routes';
+import { useOnlineStatus } from '@/hooks/use-online-status';
 
 export const AppHeader = () => {
-  const online = true;
+  const online = useOnlineStatus();
   const pathname = usePathname();
   const settingsActive = pathname === ROUTES.settings;
 
@@ -21,7 +21,7 @@ export const AppHeader = () => {
           <div>
             <p className="text-xl font-bold">Terratio</p>
 
-            <p className="text-xs text-muted">Monitoreo agricola</p>
+            <p className="text-xs text-muted">Monitoreo agrícola</p>
           </div>
         </Link>
 
