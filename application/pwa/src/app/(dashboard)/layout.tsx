@@ -8,7 +8,9 @@ interface Props {
 export default function DashboardLayout({ children }: Props) {
   return (
     <FieldProvider>
-      <AppShell>{children}</AppShell>
+      <AppShell>
+        {children}
+        </AppShell>
     </FieldProvider>
   );
 }
