@@ -498,8 +498,18 @@ Con más tiempo, priorizaría:
 3. **Estadísticas y reportes:** incorporar gráficos sobre la evolución de plagas, cantidad de monitoreos realizados y exportación de datos en CSV o PDF.
 4. **Gestión de fotos:** permitir adjuntar múltiples imágenes por monitoreo, comprimirlas y almacenarlas en la nube.
 5. **Documentación de la API con Swagger:** incorporar documentación interactiva de los endpoints, incluyendo parámetros, esquemas de datos, validaciones, ejemplos de peticiones y respuestas, facilitando las pruebas y la integración con otros sistemas.
-6. **Pruebas y compatibilidad:** ampliar los escenarios de testing y realizar mas pruebas en dispositivos Android e iOS reales.
-7. **Pruebas E2E dirigidas:** automatizar el escenario de cortar la conexión después de que el servidor persiste el monitoreo y antes de recibir la respuesta.
+6. **Deployar app:** con mas tiempo hubiese deployado la aplicacion de la siguiente manera:
+
+```text
+   6.1. PostgreSQL en Neon API
+   6.2. Almacenamiento de fotos en Railway
+   6.3. Migraciones y seed en Railway + Neon
+   6.4. Despliegue de la PWA en Netlify
+   6.4. Configurar correctamente los CORS y MapTiler para API + PWA
+```
+
+7. **Pruebas y compatibilidad:** ampliar los escenarios de testing y realizar mas pruebas en dispositivos Android e iOS reales.
+8. **Pruebas E2E dirigidas:** automatizar el escenario de cortar la conexión después de que el servidor persiste el monitoreo y antes de recibir la respuesta.
 
 El objetivo fue resolver el flujo principal con una arquitectura chica.
 
