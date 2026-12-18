@@ -1,4 +1,4 @@
-import { apiFetch, ApiError } from '@/lib/api';
+import { ApiError, apiReq } from '@/lib/api';
 import { db } from '@/lib/db';
 
 import type {
@@ -105,7 +105,7 @@ const getSyncError = (error: unknown): string => {
 const synchronizeRecord = async (
   record: LocalMonitoringRecord,
 ): Promise<void> => {
-  const response = await apiFetch<MonitoringRecord>('/monitoring-records', {
+  const response = await apiReq<MonitoringRecord>('/monitoring-records', {
     method: 'POST',
     body: createRequestBody(record),
     timeoutMs: 30000,

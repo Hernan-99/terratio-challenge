@@ -11,7 +11,7 @@ import {
 } from 'vitest';
 
 import { db } from '@/lib/db';
-import { apiFetch } from '@/lib/api';
+import { apiReq } from '@/lib/api';
 
 import type {
   LocalMonitoringRecord,
@@ -23,7 +23,7 @@ import { syncMonitoringRecords } from './monitoring-sync.service';
 import { fieldsFixture } from '@/tests/fixtures/fields.fixture';
 
 vi.mock('@/lib/api', () => ({
-  apiFetch: vi.fn(),
+  apiReq: vi.fn(),
 
   ApiError: class ApiError extends Error {
     constructor(
@@ -36,7 +36,7 @@ vi.mock('@/lib/api', () => ({
   },
 }));
 
-const apiMock = vi.mocked(apiFetch);
+const apiMock = vi.mocked(apiReq);
 const monitoringInput = {
   fieldId: 1,
   pest: 'Chinche' as const,

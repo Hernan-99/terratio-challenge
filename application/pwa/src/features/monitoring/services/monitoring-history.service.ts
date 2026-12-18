@@ -1,4 +1,4 @@
-import { apiFetch } from '@/lib/api';
+import { apiReq } from '@/lib/api';
 import { db } from '@/lib/db';
 import type {
   LocalMonitoringRecord,
@@ -22,11 +22,10 @@ export async function refreshMonitoringHistory(
   fieldId: number,
   signal?: AbortSignal,
 ): Promise<void> {
-  const records = await apiFetch<MonitoringRecord[]>(
+  const records = await apiReq<MonitoringRecord[]>(
     `/fields/${fieldId}/monitoring-records`,
     {
       signal,
-      cache: 'no-store',
     },
   );
 

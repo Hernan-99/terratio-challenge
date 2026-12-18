@@ -1,10 +1,10 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { apiFetch } from '@/lib/api';
 import { db } from '@/lib/db';
 import { useOnlineStatus } from '@/hooks/use-online-status';
 import type { Field } from '@/types/field';
+import { apiReq } from '@/lib/api';
 
 const EMPTY_FIELDS: Field[] = [];
 let latestRequest = 0;
@@ -12,7 +12,7 @@ let latestRequest = 0;
 async function fetchAndStoreFields(signal?: AbortSignal): Promise<void> {
   const requestId = ++latestRequest;
 
-  const fields = await apiFetch<Field[]>('/fields', {
+  const fields = await apiReq<Field[]>('/fields', {
     signal,
   });
 
@@ -27,13 +27,13 @@ async function fetchAndStoreFields(signal?: AbortSignal): Promise<void> {
 
     await db.fields.clear();
     await db.fields.bulkPut(fields);
-
     await db.metadata.put({
       key: 'fieldsUpdatedAt',
       value: new Date().toISOString(),
     });
   });
 }
+
 export function useFields() {
   const online = useOnlineStatus();
 

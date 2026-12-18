@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   HttpStatus,
   Param,
   ParseIntPipe,
@@ -62,6 +63,8 @@ export class MonitoringRecordsController {
   }
 
   @Get('fields/:id/monitoring-records')
+  // no-store, porque lotes pueden cambiar durante la campaña. Entonces cuando pedimos una actualizacion, quiero traerme los datos actuales del servidor y no una respuesta HTTP almacenada anteriormente. Por eso la persistencia offline de esos datos siguen siendo responsabilidad de IndexedDB.
+  @Header('Cache-Control', 'no-store')
   findByFieldId(@Param('id', ParseIntPipe) id: number) {
     if (id <= 0 || id > 2147483647) {
       throw new BadRequestException('Invalid field ID');
