@@ -21,7 +21,7 @@ declare const self: ServiceWorkerGlobalScope;
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
 
-  skipWaiting: true,
+  skipWaiting: false,
   clientsClaim: true,
   navigationPreload: false,
 
@@ -55,7 +55,6 @@ const serwist = new Serwist({
       handler: new NetworkOnly(),
     },
 
-    // Next.js static resources.
     {
       matcher: ({ url }) =>
         url.origin === self.location.origin &&

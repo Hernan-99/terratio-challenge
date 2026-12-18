@@ -35,7 +35,7 @@ export default function HomePage() {
           <h2 className="text-xl font-bold">Nuevo monitoreo</h2>
 
           <p className="mt-2 text-sm text-white/80">
-            Registra plagas en tus lotes, incluso sin conexion
+            Crea registros sobre plagas en tus lotes.
           </p>
         </div>
 
