@@ -1,5 +1,7 @@
 'use client';
-
+import { useRouter } from 'next/navigation';
+import { ROUTES } from '@/config/routes';
+import type { GpsPosition } from '@/types/geolocation';
 import { RefreshCw } from 'lucide-react';
 import { useFieldContext } from '@/providers/field-provider';
 import { SimulationPanel } from '@/features/geolocation/components/simulation-panel';
@@ -20,6 +22,13 @@ export default function SettingsPage() {
     detection,
   } = useFieldContext();
 
+  const router = useRouter();
+
+  const handleApplySimulation = (position: GpsPosition): void => {
+    applySimulation(position);
+    router.push(ROUTES.map);
+  };
+
   return (
     <>
       <section>
@@ -35,7 +44,7 @@ export default function SettingsPage() {
 
         <SimulationPanel
           active={simulatedPosition !== null}
-          onApply={applySimulation}
+          onApply={handleApplySimulation}
           onDisable={disableSimulation}
         />
 
