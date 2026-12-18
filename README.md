@@ -7,14 +7,15 @@ Esta app es offline-first y mobile-first. Esto porque los monitoreadores muchas 
 ## Índice
 
 1. [Stack y scaffolding](#1-stack-y-scaffolding)
-2. [Cómo levantar el proyecto](#2-cómo-levantar-el-proyecto)
-3. [Funcionamiento offline-first](#3-funcionamiento-offline-first)
-4. [Sincronización e idempotencia](#4-sincronización-e-idempotencia)
-5. [Detección del lote y precisión del GPS](#5-detección-del-lote-y-precisión-del-gps)
-6. [API y validaciones](#6-api-y-validaciones)
-7. [Particularidades de iOS](#7-particularidades-de-ios)
-8. [Pruebas y verificación](#8-pruebas-y-verificación)
-9. [Qué dejé afuera y qué haría con más tiempo](#9-qué-dejé-afuera-y-qué-haría-con-más-tiempo)
+2. [Infraestructura y deploy](#2-infraestructura-y-despliegue)
+3. [Cómo levantar el proyecto localmente](#3-cómo-levantar-el-proyecto-localmente)
+4. [Funcionamiento offline-first](#4-funcionamiento-offline-first)
+5. [Sincronización e idempotencia](#5-sincronización-e-idempotencia)
+6. [Detección del lote y precisión del GPS](#6-detección-del-lote-y-precisión-del-gps)
+7. [API y validaciones](#7-api-y-validaciones)
+8. [Particularidades de iOS](#8-particularidades-de-ios)
+9. [Pruebas y verificación](#9-pruebas-y-verificación)
+10. [Qué dejé afuera y qué haría con más tiempo](#10-qué-dejé-afuera-y-qué-haría-con-más-tiempo)
 
 ## 1. Stack y scaffolding
 
@@ -63,7 +64,43 @@ terratio-challenge/
 Elegi mantener la API y PWA separadas para poder desarrollar y probar de forma independiente, manteniendo una instalacion y un conjunto de comandos desde la raiz.
 El front lo organice por funcionalidades. El back usa los modulos de Nest.js y los repositorios de TypeORM directamente.
 
-## 2. Cómo levantar el proyecto
+## 2. Infraestructura y despliegue
+
+Además del entorno local con Docker Compose, opté por desplegar la aplicación utilizando servicios con planes gratuitos, facilitando su evaluación desde dispositivos móviles sin necesidad de configurar un entorno local.
+
+| Componente    | Plataforma | Responsabilidad                                                                 |
+| ------------- | ---------- | ------------------------------------------------------------------------------- |
+| Frontend      | Netlify    | Compilacion y alojamiento de la PWA desarrollada con Next.js                    |
+| Backend       | Railway    | Ejecucion de la API NestJS mediante Docker                                      |
+| Base de datos | Neon       | Instancia administrada de PostgreSQL para la persistencia de lotes y monitoreos |
+| Fotos         | Railway    | Almacenamiento de imagenes mediante un volumen persistente                      |
+| Cartografia   | MapTiler   | Proveedor del mapa base visualizado mediante MapLibre                           |
+
+```mermaid
+flowchart TD
+    U["Dispositivo del usuario"]
+    N["Netlify (PWA Next.js)"]
+    R["Railway (API NestJS)"]
+    D["Neon (PostgreSQL)"]
+    V["Railway (Volumen para las fotos)"]
+    M["MapTiler (Mapa base)"]
+
+    U -->|HTTPS| N
+    U -->|REST API| R
+    U -->|Cartografía| M
+    R -->|TypeORM| D
+    R -->|Almacenamiento| V
+```
+
+La API se despliega mediante el Dockerfile del proyecto, ejecutando las migraciones y el seed de los lotes iniciales antes de iniciar el servidor. Las fotos se almacenan en un volumen persistente de Railway, independiente del ciclo de vida del contenedor.
+
+La PWA esta desplegada en Netlify desde el monorepo, en netlify configure las variables de entorno para lograr la comunicacion con la API y el acceso a MapTiler. Las credenciales de la base de datos se administran solamente desde el backend.
+
+El acceso mediante HTTPS permite evaluar la instalación de la PWA, la geolocalizacion y el funcionamiento de los Service Workers desde dispositivos moviles reales.
+
+Se mantiene Docker Compose como alternativa para ejecutar y evaluar el proyecto de forma local, sin depender de la infraestructura desplegada.
+
+## 2. Cómo levantar el proyecto localmente
 
 ### Requisitos
 
@@ -498,18 +535,8 @@ Con más tiempo, priorizaría:
 3. **Estadísticas y reportes:** incorporar gráficos sobre la evolución de plagas, cantidad de monitoreos realizados y exportación de datos en CSV o PDF.
 4. **Gestión de fotos:** permitir adjuntar múltiples imágenes por monitoreo, comprimirlas y almacenarlas en la nube.
 5. **Documentación de la API con Swagger:** incorporar documentación interactiva de los endpoints, incluyendo parámetros, esquemas de datos, validaciones, ejemplos de peticiones y respuestas, facilitando las pruebas y la integración con otros sistemas.
-6. **Deployar app:** con mas tiempo hubiese deployado la aplicacion de la siguiente manera:
-
-```text
-   6.1. PostgreSQL en Neon API
-   6.2. Almacenamiento de fotos en Railway
-   6.3. Migraciones y seed en Railway + Neon
-   6.4. Despliegue de la PWA en Netlify
-   6.4. Configurar correctamente los CORS y MapTiler para API + PWA
-```
-
-7. **Pruebas y compatibilidad:** ampliar los escenarios de testing y realizar mas pruebas en dispositivos Android e iOS reales.
-8. **Pruebas E2E dirigidas:** automatizar el escenario de cortar la conexión después de que el servidor persiste el monitoreo y antes de recibir la respuesta.
+6. **Pruebas y compatibilidad:** ampliar los escenarios de testing y realizar mas pruebas en dispositivos Android e iOS reales.
+7. **Pruebas E2E dirigidas:** automatizar el escenario de cortar la conexión después de que el servidor persiste el monitoreo y antes de recibir la respuesta.
 
 El objetivo fue resolver el flujo principal con una arquitectura chica.
 
