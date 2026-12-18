@@ -2,7 +2,7 @@
 
 import { useFieldContext } from '@/providers/field-provider';
 
-import { MonitoringForm } from '@/features/monitoring/monitoring-form';
+import { MonitoringForm } from '@/features/monitoring/components/monitoring-form';
 
 import { SyncStatus } from '@/features/monitoring/components/sync-status';
 

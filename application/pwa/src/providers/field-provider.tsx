@@ -8,8 +8,8 @@ import {
   type ReactNode,
 } from 'react';
 
-import { detectField } from '@/features/fields/field-detection';
-import { translateFields } from '@/features/fields/field-traslation';
+import { detectField } from '@/features/fields/utils/field-detection';
+import { translateFields } from '@/features/fields/utils/field-traslation';
 import { useFields } from '@/features/fields/hooks/use-fields';
 
 import { useGeolocation } from '@/features/geolocation/hooks/use-geolocation';

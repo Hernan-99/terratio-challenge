@@ -1,5 +1,8 @@
 import { LocalMonitoringRecord } from '@/types/monitoring-record';
-import { MonitoringInput, monitoringSchema } from './schemas/monitoring-schema';
+import {
+  MonitoringInput,
+  monitoringSchema,
+} from '../schemas/monitoring-schema';
 import { db } from '@/lib/db';
 
 export const saveMonitoringRecord = async (

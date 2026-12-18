@@ -4,11 +4,14 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { LocateFixed, ClipboardPlus, RefreshCw } from 'lucide-react';
 import { useFieldContext } from '@/providers/field-provider';
-import { FieldStatus } from '@/features/fields/field-status';
+import { FieldStatus } from '@/features/fields/components/field-status';
 import { ROUTES } from '@/config/routes';
 
 const FieldMap = dynamic(
-  () => import('@/features/fields/field-map').then((module) => module.FieldMap),
+  () =>
+    import('@/features/fields/components/field-map').then(
+      (module) => module.FieldMap,
+    ),
   {
     ssr: false,
 

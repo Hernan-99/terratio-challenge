@@ -9,7 +9,7 @@ import {
   type MonitoringInput,
 } from '../schemas/monitoring-schema';
 
-import { saveMonitoringRecord } from '../monitoring-storage';
+import { saveMonitoringRecord } from '../components/monitoring-storage';
 import { syncMonitoringRecords } from '../monitoring-sync';
 
 type FieldErrors = Partial<Record<keyof MonitoringInput, string>>;

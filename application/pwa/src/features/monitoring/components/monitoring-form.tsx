@@ -2,9 +2,9 @@
 import { Save } from 'lucide-react';
 import { PESTS, type Pest } from '@/types/monitoring-record';
 import type { Field } from '@/types/field';
-import { useMonitoringForm } from './hooks/use-monitoring-form';
-import { MonitoringObservationInput } from './components/monitoring-observation-input';
-import { MonitoringPhotoInput } from './components/monitoring-photo-input';
+import { useMonitoringForm } from '../hooks/use-monitoring-form';
+import { MonitoringObservationInput } from './monitoring-observation-input';
+import { MonitoringPhotoInput } from './monitoring-photo-input';
 
 interface MonitoringFormProps {
   fields: Field[];

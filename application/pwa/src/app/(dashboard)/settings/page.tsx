@@ -7,7 +7,7 @@ import { useFieldContext } from '@/providers/field-provider';
 import { SimulationPanel } from '@/features/geolocation/simulation-panel';
 
 import { SyncStatus } from '@/features/monitoring/components/sync-status';
-import { FieldStatus } from '@/features/fields/field-status';
+import { FieldStatus } from '@/features/fields/components/field-status';
 
 export default function SettingsPage() {
   const {

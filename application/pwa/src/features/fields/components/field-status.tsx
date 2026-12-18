@@ -1,4 +1,4 @@
-import type { FieldDetection } from './field-detection';
+import type { FieldDetection } from '../utils/field-detection';
 
 interface FieldStatusProps {
   detection: FieldDetection;

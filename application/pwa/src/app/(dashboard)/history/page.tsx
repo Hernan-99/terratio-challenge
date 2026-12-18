@@ -1,9 +1,8 @@
 'use client';
-
 import { Suspense } from 'react';
 import { useFieldContext } from '@/providers/field-provider';
 import { MonitoringHistory } from '@/features/monitoring/components/monitoring-history';
-import { MonitoringList } from '@/features/monitoring/monitoring-list';
+import { MonitoringList } from '@/features/monitoring/components/monitoring-list';
 
 export default function HistoryPage() {
   const { fields } = useFieldContext();
