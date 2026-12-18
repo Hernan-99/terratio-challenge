@@ -497,7 +497,7 @@ Con más tiempo, priorizaría:
 2. **Historial avanzado:** agregar filtros por fecha, cultivo, lote y tipo de plaga, además de búsquedas y paginación.
 3. **Estadísticas y reportes:** incorporar gráficos sobre la evolución de plagas, cantidad de monitoreos realizados y exportación de datos en CSV o PDF.
 4. **Gestión de fotos:** permitir adjuntar múltiples imágenes por monitoreo, comprimirlas y almacenarlas en la nube.
-5. ** Documentación de la API con Swagger:** incorporar documentación interactiva de los endpoints, incluyendo parámetros, esquemas de datos, validaciones, ejemplos de peticiones y respuestas, facilitando las pruebas y la integración con otros sistemas.
+5. **Documentación de la API con Swagger:** incorporar documentación interactiva de los endpoints, incluyendo parámetros, esquemas de datos, validaciones, ejemplos de peticiones y respuestas, facilitando las pruebas y la integración con otros sistemas.
 6. **Pruebas y compatibilidad:** ampliar los escenarios de testing y realizar mas pruebas en dispositivos Android e iOS reales.
 7. **Pruebas E2E dirigidas:** automatizar el escenario de cortar la conexión después de que el servidor persiste el monitoreo y antes de recibir la respuesta.
 
