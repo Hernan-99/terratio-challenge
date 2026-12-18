@@ -13,6 +13,7 @@ import { useFieldContext } from '@/providers/field-provider';
 
 import { FieldsCarousel } from '@/features/fields/components/fields-carousel';
 import { useMonitoringSync } from '@/features/monitoring/hooks/use-monitoring-sync';
+import { AppInstallGuide } from '@/components/common/app-install-guide';
 
 export default function HomePage() {
   const { fields, detectedFieldId, loading, refreshing, error } =
@@ -22,6 +23,8 @@ export default function HomePage() {
 
   return (
     <>
+      <AppInstallGuide />
+
       <section>
         <h1 className="text-2xl font-bold">Panel de campo</h1>
 

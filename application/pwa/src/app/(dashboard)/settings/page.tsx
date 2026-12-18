@@ -23,6 +23,8 @@ export default function SettingsPage() {
 
   return (
     <>
+      <AppInstallGuide />
+      
       <section>
         <h1 className="text-2xl font-bold">Configuración</h1>
 
@@ -70,7 +72,6 @@ export default function SettingsPage() {
           {refreshing ? 'Actualizando...' : 'Actualizar lotes'}
         </button>
       </section>
-      <AppInstallGuide />
     </>
   );
 }
