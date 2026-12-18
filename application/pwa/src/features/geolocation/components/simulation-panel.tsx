@@ -1,20 +1,37 @@
 import { GpsPosition } from '@/types/geolocation';
 import { useState } from 'react';
 import { SIMULATION_POINTS } from '../simulation-points';
+import z from 'zod';
+import { simulationSchema } from '../schemas/simulation-schema';
 
 interface SimulationPanel {
   active: boolean;
   onApply: (position: GpsPosition) => void;
   onDisable: () => void;
 }
-export function SimulationPanel({
+
+export const SimulationPanel = ({
   active,
   onApply,
   onDisable,
-}: SimulationPanel) {
+}: SimulationPanel) => {
   const [latitude, setLatitude] = useState('-27.2064');
   const [longitude, setLongitude] = useState('-61.185');
   const [accuracy, setAccuracy] = useState('10');
+
+  const validation = simulationSchema.safeParse({
+    lat: latitude,
+    long: longitude,
+    accuracy,
+  });
+
+  const errors = validation.success
+    ? null
+    : z.flattenError(validation.error).fieldErrors;
+
+  const latitudeError = errors?.lat?.[0];
+  const longitudeError = errors?.long?.[0];
+  const accuracyError = errors?.accuracy?.[0];
 
   const applyPreset = (position: GpsPosition) => {
     setLatitude(String(position.lat));
@@ -24,45 +41,31 @@ export function SimulationPanel({
     onApply(position);
   };
 
-  const applyManualPosition = () => {
-    onApply({
-      lat: Number(latitude),
-      long: Number(longitude),
-      accuracy: Number(accuracy),
-    });
+  const applyManualPosition = (): void => {
+    if (!validation.success) {
+      return;
+    }
+
+    onApply(validation.data);
   };
 
-  const valid =
-    latitude.trim() !== '' &&
-    longitude.trim() !== '' &&
-    accuracy.trim() !== '' &&
-    Number.isFinite(Number(latitude)) &&
-    Number.isFinite(Number(longitude)) &&
-    Number.isFinite(Number(accuracy)) &&
-    Math.abs(Number(latitude)) <= 85 &&
-    Math.abs(Number(longitude)) <= 180 &&
-    Number(accuracy) > 0 &&
-    Number(accuracy) <= 100000;
-
-  const inputClass =
-    'min-h-12 w-full rounded-lg border border-border bg-white px-3';
+  const getInputClass = (invalid: boolean) => {
+    return `mt-1 min-h-12 w-full rounded-lg border bg-white px-3 outline-none transition-colors ${
+      invalid
+        ? 'border-red-500 focus:ring-2 focus:ring-red-200'
+        : 'border-border focus:border-primary focus:ring-2 focus:ring-primary/20'
+    }`;
+  };
 
   return (
-    <details
-      className="rounded-xl border border-border bg-surface p-4"
-      open={active || undefined}
-    >
-      <summary className="cursor-pointer font-semibold">
-        Simular ubicación
-        {active && ' Activa'}
-      </summary>
+    <div className="rounded-xl border border-border bg-surface p-4">
+      <h3 className="font-semibold">Simular ubicación</h3>
 
       <div className="mt-4 space-y-4">
         <label className="block text-sm font-medium">
           Puntos de prueba
           <select
-            className={`${inputClass} mt-1`}
-            value=""
+            className={getInputClass(false)}
             onChange={(event) => {
               const preset = SIMULATION_POINTS.find(
                 (item) => item.id === Number(event.target.value),
@@ -89,41 +92,106 @@ export function SimulationPanel({
           <label className="text-sm">
             Latitud
             <input
-              type="number"
-              step="any"
+              id="simulation-latitude"
+              type="text"
+              inputMode="decimal"
               value={latitude}
-              onChange={(event) => setLatitude(event.target.value)}
-              className={inputClass}
+              aria-invalid={!!latitudeError}
+              aria-describedby={
+                latitudeError ? 'simulation-latitude-error' : undefined
+              }
+              onChange={(event) => {
+                const value = event.currentTarget.value;
+
+                if (!/^-?\d*(?:[.,]\d*)?$/.test(value)) {
+                  event.currentTarget.value = latitude;
+                  return;
+                }
+
+                setLatitude(value);
+              }}
+              className={getInputClass(!!latitudeError)}
             />
+            {latitudeError && (
+              <p
+                id="simulation-latitude-error"
+                className="mt-1 text-xs text-red-600"
+              >
+                {latitudeError}
+              </p>
+            )}
           </label>
 
           <label className="text-sm">
             Longitud
             <input
-              type="number"
-              step="any"
+              id="simulation-longitude"
+              type="text"
+              inputMode="decimal"
               value={longitude}
-              onChange={(event) => setLongitude(event.target.value)}
-              className={inputClass}
+              aria-invalid={!!longitudeError}
+              aria-describedby={
+                longitudeError ? 'simulation-longitude-error' : undefined
+              }
+              onChange={(event) => {
+                const value = event.currentTarget.value;
+
+                if (!/^-?\d*(?:[.,]\d*)?$/.test(value)) {
+                  event.currentTarget.value = longitude;
+                  return;
+                }
+
+                setLongitude(value);
+              }}
+              className={getInputClass(!!longitudeError)}
             />
+            {longitudeError && (
+              <p
+                id="simulation-longitude-error"
+                className="mt-1 text-xs text-red-600"
+              >
+                {longitudeError}
+              </p>
+            )}
           </label>
         </div>
 
         <label className="block text-sm">
           Precisión (metros)
           <input
-            type="number"
-            min="1"
-            step="any"
+            id="simulation-accuracy"
+            type="text"
+            inputMode="decimal"
             value={accuracy}
-            onChange={(event) => setAccuracy(event.target.value)}
-            className={inputClass}
+            aria-invalid={!!accuracyError}
+            aria-describedby={
+              accuracyError ? 'simulation-accuracy-error' : undefined
+            }
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+
+              if (!/^\d*(?:[.,]\d*)?$/.test(value)) {
+                event.currentTarget.value = accuracy;
+                return;
+              }
+
+              setAccuracy(value);
+            }}
+            className={getInputClass(!!accuracyError)}
           />
+          {accuracyError && (
+            <p
+              id="simulation-accuracy-error"
+              className="mt-1 text-xs text-red-600"
+            >
+              {accuracyError}
+            </p>
+          )}
         </label>
 
         <button
           type="button"
-          disabled={!valid}
+          disabled={!validation.data}
           onClick={applyManualPosition}
           className="min-h-12 w-full rounded-lg bg-primary px-4 text-white disabled:opacity-50"
         >
@@ -140,6 +208,6 @@ export function SimulationPanel({
           </button>
         )}
       </div>
-    </details>
+    </div>
   );
-}
+};

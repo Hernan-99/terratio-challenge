@@ -33,34 +33,6 @@ export default function SettingsPage() {
         </p>
       </section>
 
-      <SyncStatus />
-
-      <section className="space-y-3 rounded-xl border border-border bg-surface p-4">
-        <h2 className="font-semibold">Datos de lotes</h2>
-
-        <p className="text-sm text-muted">{fields.length} lotes almacenados.</p>
-
-        <p className="text-xs text-muted">
-          Última actualización:{' '}
-          {lastUpdatedAt
-            ? new Date(lastUpdatedAt).toLocaleString('es-AR')
-            : 'Sin actualizar'}
-        </p>
-
-        {error && <p className="text-sm text-amber-800">{error}</p>}
-
-        <button
-          type="button"
-          disabled={!online || refreshing}
-          onClick={() => void refresh()}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-border text-sm disabled:opacity-50"
-        >
-          <RefreshCw size={18} className={refreshing ? 'animate-spin' : ''} />
-
-          {refreshing ? 'Actualizando...' : 'Actualizar lotes'}
-        </button>
-      </section>
-
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Herramientas de prueba</h2>
 
@@ -103,6 +75,34 @@ export default function SettingsPage() {
               : 'Trasladar a mi ubicación'}
           </button>
         </div>
+      </section>
+
+      <SyncStatus />
+
+      <section className="space-y-3 rounded-xl border border-border bg-surface p-4">
+        <h2 className="font-semibold">Datos de lotes</h2>
+
+        <p className="text-sm text-muted">{fields.length} lotes almacenados.</p>
+
+        <p className="text-xs text-muted">
+          Última actualización:{' '}
+          {lastUpdatedAt
+            ? new Date(lastUpdatedAt).toLocaleString('es-AR')
+            : 'Sin actualizar'}
+        </p>
+
+        {error && <p className="text-sm text-amber-800">{error}</p>}
+
+        <button
+          type="button"
+          disabled={!online || refreshing}
+          onClick={() => void refresh()}
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-border text-sm disabled:opacity-50"
+        >
+          <RefreshCw size={18} className={refreshing ? 'animate-spin' : ''} />
+
+          {refreshing ? 'Actualizando...' : 'Actualizar lotes'}
+        </button>
       </section>
     </>
   );
