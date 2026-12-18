@@ -1,18 +1,43 @@
-**/node_modules
-**/dist
-**/build
-**/coverage
-**/*.tsbuildinfo
-**/uploads
-
+# Git
 .git
 .gitignore
+
+# Dependencies
+**/node_modules
+
+# Build outputs
+**/.next
+**/dist
+**/build
+**/out
+**/coverage
+**/*.tsbuildinfo
+
+# Environment files
+**/.env
+**/.env.*
+!**/.env.example
+
+# Generated service workers
+**/public/sw.js
+**/public/sw.js.map
+**/public/worker-*.js
+**/public/swe-worker-*.js
+**/public/maplibre-gl-worker.mjs
+
+# Uploaded files
+**/uploads
+
+# Logs
+**/*.log
+
+# Archives
+**/*.zip
+
+# IDE
 .vscode
 .idea
 
-**/*.log
-
-app/pwa/public/sw.js
-app/pwa/public/sw.js.map
-app/pwa/public/worker-*.js
-app/pwa/public/swe-worker-*.js
+# Operating system files
+.DS_Store
+Thumbs.db

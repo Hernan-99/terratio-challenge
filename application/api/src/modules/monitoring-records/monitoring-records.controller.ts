@@ -61,7 +61,7 @@ export class MonitoringRecordsController {
     return record;
   }
 
-  @Get('fields/:id/monitoring')
+  @Get('fields/:id/monitoring-records')
   findByFieldId(@Param('id', ParseIntPipe) id: number) {
     if (id <= 0 || id > 2147483647) {
       throw new BadRequestException('Invalid field ID');

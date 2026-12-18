@@ -27,6 +27,9 @@ app/pwa/public/sw.js
 app/pwa/public/sw.js.map
 app/pwa/public/swe-worker-*.js
 app/pwa/public/worker-*.js
+# Generated MapLibre worker
+application/pwa/public/maplibre-gl-worker.mjs
+
 
 #logs
 *.log

@@ -129,7 +129,7 @@ export class MonitoringRecordsService {
       flag: 'wx',
     });
 
-    return `/api/uploads/${filename}`;
+    return `/api/v1/uploads/${filename}`;
   }
 
   async getPhoto(filename: string): Promise<Buffer> {

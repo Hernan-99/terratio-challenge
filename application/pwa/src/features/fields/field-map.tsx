@@ -1,22 +1,16 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
-import type { GeoJSONSource } from 'maplibre-gl';
+import type { GeoJSONSource, RasterTileSource } from 'maplibre-gl';
 import { bbox, circle, featureCollection, point, polygon } from '@turf/turf';
 import type { Field } from '@/types/field';
 import type { GpsPosition } from '@/types/geolocation';
+import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?maplibre-worker-source';
 
 const MAPTILER_KEY = process.env.NEXT_PUBLIC_MAPTILER_KEY;
 
 const BASEMAP_SOURCE_ID = 'maptiler-basemap';
 const BASEMAP_LAYER_ID = 'basemap-layer';
-
-maplibregl.setWorkerUrl(
-  new URL(
-    'maplibre-gl/dist/maplibre-gl-worker.mjs',
-    import.meta.url,
-  ).toString(),
-);
 
 interface FieldMapProps {
   fields: Field[];
@@ -41,6 +35,13 @@ export function FieldMap({
     if (!containerRef.current) {
       return;
     }
+
+    const workerBlob = new Blob([workerSource], {
+      type: 'text/javascript',
+    });
+    const workerUrl = URL.createObjectURL(workerBlob);
+    maplibregl.setWorkerUrl(workerUrl);
+
     const map = new maplibregl.Map({
       container: containerRef.current,
 
@@ -183,10 +184,11 @@ export function FieldMap({
     return () => {
       map.remove();
       mapRef.current = null;
+      URL.revokeObjectURL(workerUrl);
     };
   }, []);
 
-  // Habilita imagenes satelitales cuando hay conexion a internet disponible
+  // Inicia un mapa de base y vuelve a actualizarlo cuando vuelve la conexion
   useEffect(() => {
     const map = mapRef.current;
 
@@ -194,24 +196,18 @@ export function FieldMap({
       return;
     }
 
-    if (!online) {
-      if (map.getLayer(BASEMAP_LAYER_ID)) {
-        map.removeLayer(BASEMAP_LAYER_ID);
-      }
+    const basemapUrl = `https://api.maptiler.com/maps/hybrid-v4/256/tiles.json?key=${MAPTILER_KEY}`;
 
-      if (map.getSource(BASEMAP_SOURCE_ID)) {
-        map.removeSource(BASEMAP_SOURCE_ID);
-      }
+    const source = map.getSource<RasterTileSource>(BASEMAP_SOURCE_ID);
 
-      return;
-    }
-
-    if (!map.getSource(BASEMAP_SOURCE_ID)) {
+    if (!source) {
       map.addSource(BASEMAP_SOURCE_ID, {
         type: 'raster',
-        url: `https://api.maptiler.com/maps/hybrid-v4/256/tiles.json?key=${MAPTILER_KEY}`,
+        url: basemapUrl,
         tileSize: 256,
       });
+    } else if (online) {
+      source.setUrl(basemapUrl);
     }
 
     if (!map.getLayer(BASEMAP_LAYER_ID)) {
@@ -342,6 +338,14 @@ export function FieldMap({
         className="h-96 w-full"
         aria-label="Mapa de lotes y ubicación actual"
       />
+      {!online && (
+        <div
+          role="status"
+          className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-800"
+        >
+          Mapa sin conexion, se muestran los lotes almacenados localmente.
+        </div>
+      )}
 
       <div className="flex gap-2 p-3">
         <button

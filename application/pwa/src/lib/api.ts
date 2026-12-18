@@ -55,5 +55,7 @@ export function getPhotoUrl(path: string | null): string | null {
     return null;
   }
 
-  return new URL(path, `${API_URL}/`).href;
+  const normalizedPath = path.replace(/^\/api\/uploads\//, 'uploads/');
+
+  return new URL(normalizedPath, `${API_URL}/`).href;
 }
