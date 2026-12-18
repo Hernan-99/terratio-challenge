@@ -44,7 +44,6 @@ function useFieldState() {
     detection.status === 'detected' ? detection.field.id : null;
 
   const applySimulation = (position: GpsPosition) => {
-    setTranslationAnchor(null);
     setSimulatedPosition(position);
   };
 
@@ -58,12 +57,12 @@ function useFieldState() {
       return;
     }
 
-    if (!gps.position) {
+    if (!position) {
       return;
     }
 
     setSimulatedPosition(null);
-    setTranslationAnchor({ ...gps.position });
+    setTranslationAnchor({ ...position });
   };
 
   return {

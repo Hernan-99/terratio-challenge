@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { LocateFixed, ClipboardPlus, RefreshCw } from 'lucide-react';
+import { LocateFixed, ClipboardPlus, RefreshCw, MapPin } from 'lucide-react';
 import { useFieldContext } from '@/providers/field-provider';
 import { FieldStatus } from '@/features/fields/components/field-status';
 import { ROUTES } from '@/config/routes';
@@ -37,6 +37,7 @@ export default function MapPage() {
     error,
     online,
     refresh,
+    toggleTranslation,
   } = useFieldContext();
 
   return (
@@ -95,19 +96,29 @@ export default function MapPage() {
         )}
       </section>
 
-      {(simulatedPosition || translationAnchor) && (
-        <div className="rounded-xl bg-blue-50 p-3 text-sm text-blue-800">
-          <p className="font-medium">
-            {simulatedPosition
-              ? 'Ubicación simulada activa'
-              : 'Lotes trasladados temporalmente'}
-          </p>
+      {simulatedPosition && (
+        <div
+          role="status"
+          className="rounded-xl bg-blue-50 p-3 text-sm text-blue-800"
+        >
+          <p className="font-medium">Ubicación simulada activa</p>
 
           <Link href={ROUTES.settings} className="mt-1 inline-block underline">
-            Configurar herramienta de prueba
+            Configurar ubicación simulada
           </Link>
         </div>
       )}
+
+      {translationAnchor && (
+        <div
+          role="status"
+          className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800"
+        >
+          Lotes trasladados temporalmente.
+        </div>
+      )}
+
+      <FieldStatus detection={detection} />
 
       {error && (
         <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
@@ -124,7 +135,52 @@ export default function MapPage() {
         online={online}
       />
 
-      <FieldStatus detection={detection} />
+      <section className="space-y-3 rounded-xl border border-border bg-surface p-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <MapPin size={20} className="text-primary" />
+
+            <h3 className="font-semibold">Trasladar lotes</h3>
+          </div>
+
+          {translationAnchor && (
+            <span className="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800">
+              Activo
+            </span>
+          )}
+        </div>
+
+        <p className="text-sm text-muted">
+          Trasladá temporalmente los lotes alrededor de tu ubicación actual,
+          real o simulada.
+        </p>
+
+        {!position && !translationAnchor && (
+          <p className="text-sm text-amber-700">
+            Activá el GPS o establecé una ubicación simulada.
+          </p>
+        )}
+
+        <button
+          type="button"
+          disabled={!translationAnchor && (!position || fields.length === 0)}
+          onClick={toggleTranslation}
+          className="min-h-12 w-full rounded-lg bg-primary px-4 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {translationAnchor
+            ? 'Restaurar lotes originales'
+            : simulatedPosition
+              ? 'Trasladar a ubicación simulada'
+              : 'Trasladar a mi ubicación'}
+        </button>
+
+        <Link
+          href={ROUTES.settings}
+          className="block text-center text-sm font-medium text-primary"
+        >
+          Configurar ubicación simulada
+        </Link>
+      </section>
 
       <Link
         href={ROUTES.monitoring}

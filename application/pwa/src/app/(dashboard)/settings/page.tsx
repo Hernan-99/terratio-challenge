@@ -1,6 +1,6 @@
 'use client';
 
-import { RefreshCw, MapPin } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { useFieldContext } from '@/providers/field-provider';
 import { SimulationPanel } from '@/features/geolocation/components/simulation-panel';
 import { SyncStatus } from '@/features/monitoring/components/sync-status';
@@ -9,17 +9,14 @@ import { FieldStatus } from '@/features/fields/components/field-status';
 export default function SettingsPage() {
   const {
     fields,
-    gps,
     online,
     refreshing,
     lastUpdatedAt,
     error,
     refresh,
     simulatedPosition,
-    translationAnchor,
     applySimulation,
     disableSimulation,
-    toggleTranslation,
     detection,
   } = useFieldContext();
 
@@ -43,38 +40,6 @@ export default function SettingsPage() {
         />
 
         {simulatedPosition && <FieldStatus detection={detection} />}
-
-        <div className="space-y-3 rounded-xl border border-border bg-surface p-4">
-          <div className="flex items-center gap-2">
-            <MapPin size={20} className="text-primary" />
-
-            <h3 className="font-semibold">Trasladar lotes</h3>
-          </div>
-
-          <p className="text-sm text-muted">
-            Trasladá temporalmente las geometrías alrededor de tu ubicación
-            real.
-          </p>
-
-          {!gps.position && !translationAnchor && (
-            <p className="text-sm text-amber-700">
-              Activá el GPS desde la pantalla del mapa.
-            </p>
-          )}
-
-          <button
-            type="button"
-            disabled={
-              !translationAnchor && (!gps.position || fields.length === 0)
-            }
-            onClick={toggleTranslation}
-            className="min-h-12 w-full rounded-xl bg-primary px-4 text-sm text-white disabled:opacity-50"
-          >
-            {translationAnchor
-              ? 'Restaurar lotes originales'
-              : 'Trasladar a mi ubicación'}
-          </button>
-        </div>
       </section>
 
       <SyncStatus />
