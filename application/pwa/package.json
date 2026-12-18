@@ -10,7 +10,7 @@
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "pnpm lint --fix",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
@@ -36,6 +36,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "eslint-config-prettier": "^10.2.0",
+    "fake-indexeddb": "^6.2.9",
     "postcss": "^8.5.35",
     "tailwindcss": "4.3.3",
     "typescript": "^5",

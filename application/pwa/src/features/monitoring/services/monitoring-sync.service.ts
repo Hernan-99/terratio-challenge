@@ -30,32 +30,32 @@ let syncRequested = false;
 
 const listeners = new Set<() => void>();
 
-export function subscribeSync(listener: () => void) {
+export const subscribeSync = (listener: () => void) => {
   listeners.add(listener);
 
   return () => {
     listeners.delete(listener);
   };
-}
+};
 
-export function getSyncSnapshot(): SyncSnapshot {
+export const getSyncSnapshot = (): SyncSnapshot => {
   return snapshot;
-}
+};
 
-export function getServerSyncSnapshot(): SyncSnapshot {
+export const getServerSyncSnapshot = (): SyncSnapshot => {
   return INITIAL_SNAPSHOT;
-}
+};
 
-function updateSnapshot(changes: Partial<SyncSnapshot>): void {
+const updateSnapshot = (changes: Partial<SyncSnapshot>): void => {
   snapshot = {
     ...snapshot,
     ...changes,
   };
 
   listeners.forEach((listener) => listener());
-}
+};
 
-function createRequestBody(record: LocalMonitoringRecord): FormData {
+const createRequestBody = (record: LocalMonitoringRecord): FormData => {
   const body = new FormData();
 
   body.append('id', record.id);
@@ -80,9 +80,9 @@ function createRequestBody(record: LocalMonitoringRecord): FormData {
   }
 
   return body;
-}
+};
 
-function getSyncError(error: unknown): string {
+const getSyncError = (error: unknown): string => {
   if (error instanceof ApiError) {
     switch (error.status) {
       case 400:
@@ -100,9 +100,11 @@ function getSyncError(error: unknown): string {
   }
 
   return 'No se pudo completar el envío del monitoreo.';
-}
+};
 
-async function synchronizeRecord(record: LocalMonitoringRecord): Promise<void> {
+const synchronizeRecord = async (
+  record: LocalMonitoringRecord,
+): Promise<void> => {
   const response = await apiFetch<MonitoringRecord>('/monitoring-records', {
     method: 'POST',
     body: createRequestBody(record),
@@ -128,9 +130,9 @@ async function synchronizeRecord(record: LocalMonitoringRecord): Promise<void> {
       await db.remoteMonitoringRecords.put(response);
     },
   );
-}
+};
 
-async function runSync(): Promise<SyncResult> {
+const runSync = async (): Promise<SyncResult> => {
   const result: SyncResult = {
     synced: 0,
     failed: 0,
@@ -191,9 +193,9 @@ async function runSync(): Promise<SyncResult> {
   } while (syncRequested);
 
   return result;
-}
+};
 
-async function runWithLock(): Promise<SyncResult> {
+const runWithLock = async (): Promise<SyncResult> => {
   if ('locks' in navigator && navigator.locks) {
     return navigator.locks.request(
       'terratio-monitoring-sync',
@@ -203,9 +205,9 @@ async function runWithLock(): Promise<SyncResult> {
   }
 
   return runSync();
-}
+};
 
-export function syncMonitoringRecords(): Promise<SyncResult> {
+export const syncMonitoringRecords = (): Promise<SyncResult> => {
   syncRequested = true;
 
   if (activeSync) {
@@ -243,4 +245,4 @@ export function syncMonitoringRecords(): Promise<SyncResult> {
   });
 
   return activeSync;
-}
+};
