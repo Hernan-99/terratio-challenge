@@ -5,12 +5,17 @@ import type { GeoJSONSource, RasterTileSource } from 'maplibre-gl';
 import { bbox, circle, featureCollection, point, polygon } from '@turf/turf';
 import type { Field } from '@/types/field';
 import type { GpsPosition } from '@/types/geolocation';
+
+import {
+  BASEMAP_URL,
+  BASEMAP_SOURCE_ID,
+  BASEMAP_LAYER_ID,
+  createFieldMapOptions,
+} from './field-map.config';
+
+import { initializeFieldLayers } from './field-map.layers';
+
 import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?maplibre-worker-source';
-
-const MAPTILER_KEY = process.env.NEXT_PUBLIC_MAPTILER_KEY;
-
-const BASEMAP_SOURCE_ID = 'maptiler-basemap';
-const BASEMAP_LAYER_ID = 'basemap-layer';
 
 interface FieldMapProps {
   fields: Field[];
@@ -42,141 +47,23 @@ export function FieldMap({
     const workerUrl = URL.createObjectURL(workerBlob);
     maplibregl.setWorkerUrl(workerUrl);
 
-    const map = new maplibregl.Map({
-      container: containerRef.current,
-
-      style: {
-        version: 8,
-        sources: {},
-        layers: [
-          {
-            id: 'background',
-            type: 'background',
-            paint: {
-              'background-color': '#e9eee6',
-            },
-          },
-        ],
-      },
-
-      center: [-61.18, -27.21],
-      zoom: 13,
-      maxZoom: 20,
-      pitchWithRotate: false,
-      dragRotate: false,
-      renderWorldCopies: false,
-    });
+    const map = new maplibregl.Map(createFieldMapOptions(containerRef.current));
 
     mapRef.current = map;
-
     map.addControl(
       new maplibregl.NavigationControl({
         showCompass: false,
       }),
       'top-right',
     );
-
     map.addControl(
       new maplibregl.ScaleControl({
         unit: 'metric',
       }),
       'bottom-left',
     );
-
     map.on('load', () => {
-      map.addSource('fields', {
-        type: 'geojson',
-        data: featureCollection([]),
-      });
-
-      map.addSource('position', {
-        type: 'geojson',
-        data: featureCollection([]),
-      });
-
-      map.addSource('accuracy', {
-        type: 'geojson',
-        data: featureCollection([]),
-      });
-
-      map.addLayer({
-        id: 'fields-fill',
-        type: 'fill',
-        source: 'fields',
-
-        paint: {
-          'fill-color': [
-            'match',
-            ['get', 'crop'],
-            'Soja',
-            '#70a567',
-            'Maíz',
-            '#dfbf68',
-            '#9ca3af',
-          ],
-
-          'fill-opacity': 0.65,
-        },
-      });
-
-      map.addLayer({
-        id: 'fields-outline',
-        type: 'line',
-        source: 'fields',
-
-        paint: {
-          'line-color': '#426443',
-          'line-width': 2,
-        },
-      });
-
-      map.addLayer({
-        id: 'field-detected',
-        type: 'line',
-        source: 'fields',
-
-        filter: ['==', ['get', 'id'], -1],
-
-        paint: {
-          'line-color': '#15803d',
-          'line-width': 5,
-        },
-      });
-
-      map.addLayer({
-        id: 'accuracy-fill',
-        type: 'fill',
-        source: 'accuracy',
-
-        paint: {
-          'fill-color': '#3b82f6',
-          'fill-opacity': 0.2,
-        },
-      });
-
-      map.addLayer({
-        id: 'accuracy-outline',
-        type: 'line',
-        source: 'accuracy',
-
-        paint: {
-          'line-color': '#2563eb',
-          'line-width': 1.5,
-        },
-      });
-
-      map.addLayer({
-        id: 'gps-position',
-        type: 'circle',
-        source: 'position',
-
-        paint: {
-          'circle-radius': 7,
-          'circle-color': '#2563eb',
-          'circle-stroke-color': '#ffffff',
-          'circle-stroke-width': 2,
-        },
-      });
+      initializeFieldLayers(map);
 
       setReady(true);
     });
@@ -184,6 +71,7 @@ export function FieldMap({
     return () => {
       map.remove();
       mapRef.current = null;
+
       URL.revokeObjectURL(workerUrl);
     };
   }, []);
@@ -192,22 +80,20 @@ export function FieldMap({
   useEffect(() => {
     const map = mapRef.current;
 
-    if (!map || !ready || !MAPTILER_KEY) {
+    if (!map || !ready || !BASEMAP_URL) {
       return;
     }
-
-    const basemapUrl = `https://api.maptiler.com/maps/hybrid-v4/256/tiles.json?key=${MAPTILER_KEY}`;
 
     const source = map.getSource<RasterTileSource>(BASEMAP_SOURCE_ID);
 
     if (!source) {
       map.addSource(BASEMAP_SOURCE_ID, {
         type: 'raster',
-        url: basemapUrl,
+        url: BASEMAP_URL,
         tileSize: 256,
       });
     } else if (online) {
-      source.setUrl(basemapUrl);
+      source.setUrl(BASEMAP_URL);
     }
 
     if (!map.getLayer(BASEMAP_LAYER_ID)) {
@@ -222,7 +108,7 @@ export function FieldMap({
     }
   }, [ready, online]);
 
-  // actualiza la posicion del gps y exactitud
+  // actualiza la geometria de los campos del gps y ajusta limites del mapa
   useEffect(() => {
     const map = mapRef.current;
 
@@ -259,6 +145,7 @@ export function FieldMap({
     }
   }, [fields, ready]);
 
+  // actualiza la posicion actual y exactitud segun gps
   useEffect(() => {
     const map = mapRef.current;
 
@@ -267,7 +154,9 @@ export function FieldMap({
     }
 
     const location = position ? point([position.long, position.lat]) : null;
+
     const positions = featureCollection(location ? [location] : []);
+
     const accuracy = featureCollection(
       location && position
         ? [
