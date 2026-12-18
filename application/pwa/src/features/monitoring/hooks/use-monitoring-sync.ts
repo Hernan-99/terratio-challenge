@@ -4,13 +4,12 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db';
 import { useOnlineStatus } from '@/hooks/use-online-status';
-
 import {
   getServerSyncSnapshot,
   getSyncSnapshot,
   subscribeSync,
   syncMonitoringRecords,
-} from '../monitoring-sync';
+} from '../services/monitoring-sync.service';
 
 export function useMonitoringSync(autoSync = false) {
   const online = useOnlineStatus();
@@ -51,8 +50,7 @@ export function useMonitoringSync(autoSync = false) {
       return;
     }
 
-    void syncMonitoringRecords().catch(() => {
-    });
+    void syncMonitoringRecords().catch(() => {});
   }, [autoSync, online]);
 
   async function sync(): Promise<void> {
@@ -62,8 +60,7 @@ export function useMonitoringSync(autoSync = false) {
 
     try {
       await syncMonitoringRecords();
-    } catch {
-    }
+    } catch {}
   }
 
   return {

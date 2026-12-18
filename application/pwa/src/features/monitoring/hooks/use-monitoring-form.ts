@@ -9,8 +9,8 @@ import {
   type MonitoringInput,
 } from '../schemas/monitoring-schema';
 
-import { saveMonitoringRecord } from '../components/monitoring-storage';
-import { syncMonitoringRecords } from '../monitoring-sync';
+import { saveMonitoringRecord } from '../services/monitoring-storage.service';
+import { syncMonitoringRecords } from '../services/monitoring-sync.service';
 
 type FieldErrors = Partial<Record<keyof MonitoringInput, string>>;
 
@@ -35,7 +35,6 @@ export function useMonitoringForm(
   const [success, setSuccess] = useState<string | null>(null);
 
   const savingRef = useRef(false);
-
   const preferredFieldId = manualFieldId ?? detectedFieldId;
 
   const fieldId = fields.some((field) => field.id === preferredFieldId)
@@ -43,11 +42,10 @@ export function useMonitoringForm(
     : null;
 
   const observationExceeded = observation.length > MAX_OBSERVATION_LENGTH;
-
   const validation = monitoringSchema.safeParse({
     fieldId,
     pest,
-    count: count.trim() === '' ? NaN : Number(count),
+    count: /^\d+$/.test(count) ? Number(count) : NaN,
     observation,
     photo,
   });

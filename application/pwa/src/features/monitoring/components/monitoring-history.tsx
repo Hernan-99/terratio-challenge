@@ -11,7 +11,7 @@ import { useOnlineStatus } from '@/hooks/use-online-status';
 import {
   mergeMonitoringHistory,
   refreshMonitoringHistory,
-} from '../monitoring-history';
+} from '../services/monitoring-history.service';
 
 import type { Field } from '@/types/field';
 import { getFieldHistoryRoute } from '@/config/routes';

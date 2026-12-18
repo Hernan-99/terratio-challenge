@@ -1,6 +1,6 @@
 import { LocalMonitoringRecord } from '@/types/monitoring-record';
 import {
-  MonitoringInput,
+  type MonitoringInput,
   monitoringSchema,
 } from '../schemas/monitoring-schema';
 import { db } from '@/lib/db';

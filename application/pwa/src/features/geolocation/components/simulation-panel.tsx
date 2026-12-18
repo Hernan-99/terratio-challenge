@@ -1,6 +1,6 @@
 import { GpsPosition } from '@/types/geolocation';
 import { useState } from 'react';
-import { SIMULATION_POINTS } from './simulation-points';
+import { SIMULATION_POINTS } from '../simulation-points';
 
 interface SimulationPanel {
   active: boolean;

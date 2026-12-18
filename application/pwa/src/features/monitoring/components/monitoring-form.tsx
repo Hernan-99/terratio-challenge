@@ -158,11 +158,9 @@ export const MonitoringForm = ({
 
           <input
             id="monitoring-count"
-            type="number"
+            type="text"
             inputMode="numeric"
-            min="0"
-            max="50"
-            step="1"
+            pattern="[0-9]*"
             required
             disabled={saving}
             value={count}
@@ -170,7 +168,16 @@ export const MonitoringForm = ({
             aria-describedby={
               fieldErrors.count ? 'monitoring-count-error' : undefined
             }
-            onChange={(event) => setCount(event.target.value)}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+
+              if (!/^[0-9]*$/.test(value)) {
+                event.currentTarget.value = count;
+                return;
+              }
+ 
+              setCount(value);
+            }}
             placeholder="Ej. 12"
             className={getInputClass(!!fieldErrors.count)}
           />

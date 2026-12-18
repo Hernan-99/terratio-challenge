@@ -1,11 +1,8 @@
 'use client';
 
 import { RefreshCw, MapPin } from 'lucide-react';
-
 import { useFieldContext } from '@/providers/field-provider';
-
-import { SimulationPanel } from '@/features/geolocation/simulation-panel';
-
+import { SimulationPanel } from '@/features/geolocation/components/simulation-panel';
 import { SyncStatus } from '@/features/monitoring/components/sync-status';
 import { FieldStatus } from '@/features/fields/components/field-status';
 
