@@ -204,7 +204,7 @@ export const SimulationPanel = ({
             onClick={onDisable}
             className="min-h-12 w-full rounded-lg border border-border"
           >
-            Volver al GPS real
+            Desactivar ubicación simulada
           </button>
         )}
       </div>
