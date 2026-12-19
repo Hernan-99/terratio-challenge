@@ -25,9 +25,7 @@ export function useMonitoringSync(autoSync = false) {
       db.transaction('r', db.monitoringRecords, async () => {
         const [pendingCount, errorCount, syncedCount] = await Promise.all([
           db.monitoringRecords.where('status').equals('pending').count(),
-
           db.monitoringRecords.where('status').equals('error').count(),
-
           db.monitoringRecords.where('status').equals('synced').count(),
         ]);
 

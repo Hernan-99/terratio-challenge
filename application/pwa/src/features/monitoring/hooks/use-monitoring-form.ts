@@ -126,9 +126,7 @@ export function useMonitoringForm(
       setSuccess('Monitoreo guardado en el dispositivo.');
 
       if (navigator.onLine) {
-        void syncMonitoringRecords().catch(() => {
-          // The record remains stored locally for a future retry.
-        });
+        void syncMonitoringRecords().catch(() => {});
       }
     } catch {
       setError('No se pudo guardar el monitoreo. Intentá nuevamente.');
